@@ -137,6 +137,8 @@ class Homework {
   }
 
   // Part 5: Merge Sort
+  
+  // Assisted with previous code written: https://github.com/NathanASC25/Algorithms/blob/main/Algorithms_Term/MergeSort.java
 
   static int[] mergeSort(int[] arr, int left, int right) {
 
