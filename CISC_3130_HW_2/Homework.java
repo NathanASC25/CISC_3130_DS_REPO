@@ -53,10 +53,16 @@ class Homework {
     Question 11 Answer: Binary search would generally be preferable for a large and sorted data set, since its time complexity of O(log(n)) is more efficient compared to O(n) that linear search offers.
 
     */
+
+
     
     int[] sorted_arr = bubbleSort(arr);
 
-    mergeSort(arr);
+    System.out.printf("\nSorted Array (Bubble Sort): %s\n", Arrays.toString(sorted_arr));
+
+    int[] sorted_arr_1 = mergeSort(arr, 0, arr.length - 1);
+
+    System.out.printf("\nSorted Array (Merge Sort): %s\n", Arrays.toString(sorted_arr_1));
 
     // Part 8: Linear Search Test Cases
 
@@ -130,9 +136,91 @@ class Homework {
 
   }
 
-  // Part 5: Merge Sort (Incomplete)
+  // Part 5: Merge Sort
 
-  static void mergeSort(int[] arr) {
+  static int[] mergeSort(int[] arr, int left, int right) {
+
+    if (arr == null || arr.length <= 1) {
+
+      return arr;
+
+    }
+
+    int middle = left + (right - left) / 2;
+
+    if (left < right) {
+
+      middle = left + (right - left) / 2;
+
+      arr = mergeSort(arr, left, middle);
+
+      arr = mergeSort(arr, middle + 1, right);
+
+    }
+
+    return merge(arr, left, middle, right);
+
+  }
+
+  // Merge sort requires two methods to keep array references because of recursion (potential memory reference issues, especially when implementing recursion on arrays in one function and attempting operations)
+
+  static int[] merge(int[] arr, int left, int middle, int right) {
+
+    int size_of_left_array = middle - left + 1;
+
+    int size_of_right_array = right - middle;
+
+    int[] left_array = new int[size_of_left_array];
+
+    int[] right_array = new int[size_of_right_array];
+
+    for (int index = 0; index < size_of_left_array; index += 1) {
+
+      left_array[index] = arr[left + index];
+
+    }
+
+    // Adjust element index target for right array to distinguish from left array indexes
+
+    for (int index = 0; index < size_of_right_array; index += 1) {
+
+      right_array[index] = arr[middle + index + 1];
+
+    }
+
+    int index_of_left_array = 0;
+
+    int index_of_right_array = 0;
+
+    int index_of_merged_array = left;
+
+    while (index_of_left_array < size_of_left_array && index_of_right_array < size_of_right_array) {
+
+      if (left_array[index_of_left_array] <= right_array[index_of_right_array]) {
+
+        arr[index_of_merged_array] = left_array[index_of_left_array];
+
+        index_of_left_array += 1;
+
+      }
+
+      else {
+
+        arr[index_of_merged_array] = right_array[index_of_right_array];
+
+        index_of_right_array += 1;
+
+      }
+
+      index_of_merged_array += 1;
+
+    }
+
+    return arr;
+
+  }
+
+  /*static void mergeSort(int[] arr) {
 
     // int left_loop_start = -1;
 
@@ -182,7 +270,7 @@ class Homework {
 
     System.out.printf("\nUpdated Array: %s\n\n", Arrays.toString(sorted_arr));
 
-  }
+  } 
 
   static int[] divide(int[] arr, int it) {
 
@@ -264,7 +352,7 @@ class Homework {
 
     return sorted_arr;
 
-  }
+  } */
 
   // Part 7: Linear Search
 
