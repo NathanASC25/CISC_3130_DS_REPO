@@ -12,3 +12,18 @@ td {
   width: 100px;
   height: 100px;
 }
+
+#WinDecision {
+  display: flex;
+  justify-content: center;
+}
+
+#RestartSuggestion {
+  display: flex;
+  justify-content: center;
+}
+
+#TurnState {
+  display: flex;
+  justify-content: center;
+}

@@ -5,8 +5,19 @@ let board = [
   ["", "", ""],
 ];
 
+let winningHeader = document.getElementById("WinDecision");
+
+let restartHeader = document.getElementById("RestartSuggestion");
+
+// Four Functions where turnHeader belongs: Start, makeMove, htmlboard.addEventListener, and Restart
+
+let turnHeader = document.getElementById("TurnState");
+
+let gameCommenced = false;
+
 class GameState {
   constructor() {
+    // First Move Starts at 0, Last Move ends when count is 8. The winner must be decided by then.
     this.count = 0;
     this.board = [
       ["", "", ""],
@@ -29,6 +40,9 @@ class GameState {
       this.board[row][col] = this.whichPlayer;
       this.count++;
       this.whichPlayer = this.whichPlayer === "X" ? "O" : "X";
+
+      turnHeader.innerHTML = "Turn: " + data.whichPlayer;
+
     }
   }
   checkWinner() {
@@ -54,6 +68,8 @@ class GameState {
 
 const startButton = document.getElementsByClassName("strbtn")[0];
 
+const restartButton = document.getElementsByClassName("RestartBtn")[0];
+
 let data = {};
 
 function startmyGame() {
@@ -61,21 +77,96 @@ function startmyGame() {
 }
 
 startButton.addEventListener("click", function (e) {
+
+  if (gameCommenced) {
+
+    console.log("Game has already begun.");
+
+    return;
+
+  }
+
+  gameCommenced = true;
+
   e.stopPropagation();
   console.log("Start button clicked", e);
 
   data = new GameState();
+
+  turnHeader.innerHTML = "Turn: " + data.whichPlayer;
 
   console.log("Game state initialized", data);
 
   //
 });
 
+restartButton.addEventListener("click", function (e) {
+
+  e.stopPropagation();
+
+  console.log("Restart button clicked", e);
+
+  winningHeader.innerHTML = "";
+
+  restartHeader.innerHTML = "";
+
+  //htmlboard.innerHTML = "";
+
+  // Prompted Gemini to clear cell text data while preserving the 3 x 3 table structure
+
+  const cells = document.querySelectorAll(".board tr td");
+
+  cells.forEach(cell => {
+
+    cell.textContent = "";
+
+  });
+
+  // Self-Attempt to Clear cells
+
+  // for (let i = 0; i < 3; i += 1) {
+
+  //   for (let j = 0; j < 3; j += 1) {
+
+  //     let elementClass = "" + i + j;
+
+  //     let element = htmlboard.getElementsByClassName(elementClass);
+
+  //     console.log(element);
+
+  //     if (element.innerHTML !== "") {
+
+  //       element.innerHTML = ""; 
+      
+  //     }
+
+  //   }
+
+  // }
+
+  data.reset();
+
+  turnHeader.innerHTML = "Turn: " + data.whichPlayer;
+
+  console.log("Game state reinitialized", data);
+
+});
+
 const htmlboard = document.getElementsByClassName("board")[0];
 
 console.log("Script loaded");
 htmlboard.addEventListener("click", function f(e) {
+
   console.log(e);
+  
+  if (winningHeader.innerHTML !== "") {
+
+    restartHeader.innerHTML = "Click the Restart Button Below to Continue Playing!";
+
+    return;
+
+  }
+  
   //e.target.innerHTML = "X";
   if (e.target.innerHTML === "") {
     let row = +e.target.className.split("")[0];
@@ -88,12 +179,52 @@ htmlboard.addEventListener("click", function f(e) {
       e.target.innerHTML = "O";
       data.makeMove(row, col);
     }
+
+    let winner = data.checkWinner();
+
+    if (winner === "X") {
+
+      winningHeader.innerHTML = "X Wins";
+
+      turnHeader.innerHTML = "";
+
+      console.log("X Wins");
+
+      // Previous line of blocking new placements
+
+      //data = undefined;
+
+    }
+
+    if (winner === "O") {
+
+      winningHeader.innerHTML = "O Wins";
+
+      turnHeader.innerHTML = "";
+
+      console.log("O Wins");
+
+      //data = undefined;
+
+    }
+
+    if (winner === null && data.getCount() === 9) {
+
+      winningHeader.innerHTML = "Draw";
+
+      turnHeader.innerHTML = "";
+
+      console.log("Draw");
+      
+    }
+   // console.log(count);
+
     count++;
   }
 
   let row = +e.target.className.split("")[0];
   let col = +e.target.className.split("")[1];
-  console.log("Current count: ", row === 0, col === 1);
+  //console.log("Current count: ", row === 0, col === 1);
 });
 
 // click to restart
