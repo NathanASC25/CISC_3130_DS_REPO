@@ -288,7 +288,7 @@ class SwapNodes {
 
     System.out.printf("\nBefore swap:\n %s", linkedList_0.head);
 
-    linkedList_0.head = linkedList_0.head.swap(linkedList_0.head, 5, 2);
+    linkedList_0.head = linkedList_0.head.swap(linkedList_0.head, 1, 2);
 
     System.out.printf("\nAfter swap:\n %s", linkedList_0.head);
 
