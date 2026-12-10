@@ -29,7 +29,7 @@ function getNextState(board, player) {
   return state;
 }
 
-function bfs(startboard) {
+export function bfs(startboard) {
   // Uses a Queue
   let queue = [startboard];
   let visited = new Set();
@@ -58,9 +58,12 @@ function bfs(startboard) {
 
     queue.push(...getNextState(board, player));
   }
+
+  return visited.size;
+
 }
 
-function dfs(startboard) {
+export function dfs(startboard) {
   // uses a Stack
   let stack = [startboard];
   let visited = new Set();
@@ -85,6 +88,9 @@ function dfs(startboard) {
 
     stack.push(...getNextState(board, player));
   }
+
+  return visited.size;
+
 }
 
 // x or O goes next.
@@ -135,6 +141,8 @@ function printBoard(board) {
 
 // BFS
 
-console.log("==== DFS ====");
+// DFS Test
+
+//console.log("==== DFS ====");
 // DFS
-dfs(board);
+//dfs(board);

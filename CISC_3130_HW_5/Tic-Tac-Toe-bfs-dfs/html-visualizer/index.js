@@ -1,9 +1,41 @@
+/*
+   
+   1) BFS searches the earliest elements in order at the top rows, regardless of the new state that is
+
+   pushed. DFS searches from the latest elements that are pushed onto the bottom rows.
+
+   2) The visited Set contains snapshots of the board's state.
+   
+   The visited Set exists in order to prevent the game from accepting play scenarios that have
+
+   already occured. This ensures that the correct amount of turns have been counted and
+
+   that the games end at the proper time.
+
+ */
+
+//import { getNextState } from "../testingbfsdfs.js";
+
+// BFS and DFS methods utilizing helper methods
+
+import { bfs } from "../testingbfsdfs.js";
+import { dfs } from "../testingbfsdfs.js";
+//import { getNextPlayer } from "../testingbfsdfs.js";
+//import { isGameOver } from "../testingbfsdfs.js";
+//import { printBoard } from "../testingbfsdfs.js";
+
 let count = 0;
 let board = [
   ["", "", ""],
   ["", "", ""],
   ["", "", ""],
 ];
+
+let xWins = 0;
+
+let oWins = 0;
+
+let draws = 0;
 
 let winningHeader = document.getElementById("WinDecision");
 
@@ -13,17 +45,49 @@ let restartHeader = document.getElementById("RestartSuggestion");
 
 let turnHeader = document.getElementById("TurnState");
 
+let bfsHeader = document.getElementById("bfsMessage");
+
+let dfsHeader = document.getElementById("dfsMessage");
+
+let xWinsText = document.getElementById("xWins");
+
+let oWinsText = document.getElementById("oWins");
+
+let drawsText = document.getElementById("draws");
+
+let winCell1 = null;
+
+let winCell2 = null;
+
+let winCell3 = null;
+
 let gameCommenced = false;
+
+const wins = [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6],
+];
 
 class GameState {
   constructor() {
-    // First Move Starts at 0, Last Move ends when count is 8. The winner must be decided by then.
+    // First Move Starts at 0, Last Move ends when count is 9. The winner must be decided by then.
     this.count = 0;
     this.board = [
       ["", "", ""],
       ["", "", ""],
       ["", "", ""],
     ];
+
+    // Searchable version of the 2D board
+
+    this.searchBoard = [];
+
     this.whichPlayer = "X";
   }
   reset() {
@@ -64,11 +128,60 @@ class GameState {
   getCount() {
     return this.count;
   }
+
+  toSearchBoard(board2D) {
+
+    let copyBoard = [];
+
+    let index = 0;
+
+    for (let i = 0; i < 3; i += 1) {
+
+      for (let j = 0; j < 3; j += 1) {
+
+        if (board2D[i][j] === "") {
+
+          copyBoard[index] = null;
+
+        }
+
+        else if (board2D[i][j] === "X") {
+
+          copyBoard[index] = "x";
+
+        }
+
+        else if (board2D[i][j] === "O") {
+
+          copyBoard[index] = "o";
+
+        }
+
+        index += 1;
+
+      }
+
+    }
+
+    this.searchBoard = copyBoard;
+
+  }
+
 }
 
 const startButton = document.getElementsByClassName("strbtn")[0];
 
 const restartButton = document.getElementsByClassName("RestartBtn")[0];
+
+const bfsButton = document.getElementsByClassName("BFS")[0];
+
+const dfsButton = document.getElementsByClassName("DFS")[0];
+
+const bfsClearButton = document.getElementsByClassName("bfsClear")[0];
+
+const dfsClearButton = document.getElementsByClassName("dfsClear")[0];
+
+const resetScoreButton = document.getElementsByClassName("resetScoreButton")[0];
 
 let data = {};
 
@@ -91,7 +204,9 @@ startButton.addEventListener("click", function (e) {
   e.stopPropagation();
   console.log("Start button clicked", e);
 
-  data = new GameState();
+  data = startmyGame();
+
+  data.toSearchBoard(data.board);
 
   turnHeader.innerHTML = "Turn: " + data.whichPlayer;
 
@@ -109,6 +224,12 @@ restartButton.addEventListener("click", function (e) {
   winningHeader.innerHTML = "";
 
   restartHeader.innerHTML = "";
+
+  winCell1.style.backgroundColor = "#cf3737";
+
+  winCell2.style.backgroundColor = "#cf3737";
+
+  winCell3.style.backgroundColor = "#cf3737";
 
   //htmlboard.innerHTML = "";
 
@@ -146,9 +267,71 @@ restartButton.addEventListener("click", function (e) {
 
   data.reset();
 
+  data.toSearchBoard(data.board);
+
   turnHeader.innerHTML = "Turn: " + data.whichPlayer;
 
+  bfsHeader.innerHTML = "";
+
+  dfsHeader.innerHTML = "";
+
   console.log("Game state reinitialized", data);
+
+});
+
+bfsButton.addEventListener("click", function f(e) {
+
+  e.stopPropagation();
+
+  bfsHeader.innerHTML = "BFS Test Shown in Console!";
+
+  let numOfVisits = bfs(data.searchBoard);
+
+  console.log(numOfVisits);
+
+});
+
+dfsButton.addEventListener("click", function f(e) {
+
+  e.stopPropagation();
+
+  dfsHeader.innerHTML = "DFS Test Shown in Console!";
+
+  let numOfVisits = dfs(data.searchBoard);
+
+  console.log(numOfVisits);
+
+});
+
+bfsClearButton.addEventListener("click", function f(e) {
+
+  e.stopPropagation();
+
+  bfsHeader.innerHTML = "";
+
+});
+
+dfsClearButton.addEventListener("click", function f(e) {
+
+  e.stopPropagation();
+
+  dfsHeader.innerHTML = "";
+
+});
+
+resetScoreButton.addEventListener("click", function f(e) {
+
+  xWins = 0;
+
+  oWins = 0;
+
+  draws = 0;
+
+  xWinsText.innerHTML = "X Wins: " + xWins;
+
+  oWinsText.innerHTML = "O Wins: " + oWins;
+
+  drawsText.innerHTML = "Draws: " + draws;
 
 });
 
@@ -182,13 +365,89 @@ htmlboard.addEventListener("click", function f(e) {
 
     let winner = data.checkWinner();
 
+    // let element = document.getElementsByClassName('00')[0];
+
+    // console.log(element.textContent);
+
+    // let winCell4 = document.getElementsByClassName('00')[0];
+
+    // winCell4.style.backgroundColor = "yellow";
+
     if (winner === "X") {
 
       winningHeader.innerHTML = "X Wins";
 
       turnHeader.innerHTML = "";
 
+      xWins += 1;
+
+      xWinsText.innerHTML = "X Wins: " + xWins; 
+
       console.log("X Wins");
+
+      data.toSearchBoard(data.board);
+
+      // Loop through win conditions index but also use i and j indexes to track specific cells
+
+      let index = 0;
+
+      for (let i = 0; i < wins.length; i += 1) {
+
+        let cell1 = data.searchBoard[wins[i][0]];
+
+        let cell2 = data.searchBoard[wins[i][1]];
+
+        let cell3 = data.searchBoard[wins[i][2]];
+
+        if (cell1 === "x" && cell2 === "x" && cell3 === "x") {
+
+          for (let j = 0; j < 3; j += 1) {
+
+            for (let k = 0; k < 3; k += 1) {
+
+              if (index == wins[i][0]) {
+
+                let strVal = "" + j + k;
+
+                winCell1 = document.getElementsByClassName(strVal)[0];
+
+              }
+
+              if (index == wins[i][1]) {
+
+                let strVal = "" + j + k;
+
+                winCell2 = document.getElementsByClassName(strVal)[0];
+
+              }
+
+              if (index == wins[i][2]) {
+
+                let strVal = "" + j + k;
+
+                winCell3 = document.getElementsByClassName(strVal)[0];
+
+              }
+
+              index += 1;
+
+            }
+
+          }
+
+          break;
+
+        }
+
+      }
+
+      // Prompted Gemini to help with editing background color
+
+      winCell1.style.backgroundColor = "yellow";
+      
+      winCell2.style.backgroundColor = "yellow";
+
+      winCell3.style.backgroundColor = "yellow";
 
       // Previous line of blocking new placements
 
@@ -202,6 +461,10 @@ htmlboard.addEventListener("click", function f(e) {
 
       turnHeader.innerHTML = "";
 
+      oWins += 1;
+
+      oWinsText.innerHTML = "O Wins: " + oWins; 
+
       console.log("O Wins");
 
       //data = undefined;
@@ -214,10 +477,16 @@ htmlboard.addEventListener("click", function f(e) {
 
       turnHeader.innerHTML = "";
 
+      draws += 1;
+
+      drawsText.innerHTML = "Draws: " + draws; 
+
       console.log("Draw");
       
     }
    // console.log(count);
+
+    data.toSearchBoard(data.board);
 
     count++;
   }

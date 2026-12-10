@@ -27,3 +27,63 @@ td {
   display: flex;
   justify-content: center;
 }
+
+#btns{
+  display: flex;
+  flex-direction: column;
+}
+
+.board {
+  display: flex;
+  justify-self: center;
+  margin: 10px;
+}
+
+#section1 {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+#section2 {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+#section3 {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.strbtn {
+  margin-right: 10px;
+}
+
+.BFS {
+  margin-right: 10px;
+}
+
+.DFS {
+  margin-right: 10px;
+}
+
+#bfsMessage {
+  display: flex;
+  justify-content: center;
+}
+
+#dfsMessage {
+  display: flex;
+  justify-content: center;
+}
+
+#scoreText {
+  text-decoration: underline;
+}
+
+#resetScore {
+  display: flex;
+  justify-content: center;
+}
