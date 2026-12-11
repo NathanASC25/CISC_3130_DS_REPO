@@ -127,7 +127,7 @@ class GameState {
     //   this.board[row][col] = "";
 
     // }
-    if (this.board[row][col] === undefined || this.board[row][col] === "") {
+    if (this.board[row][col] === "") {
 
       this.pastBoards.push(this.board);
 
