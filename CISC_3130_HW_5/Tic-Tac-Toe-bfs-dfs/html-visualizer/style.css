@@ -45,13 +45,13 @@ td {
   margin-bottom: 10px;
 }
 
-#section2 {
+#section3 {
   display: flex;
   justify-content: center;
   margin-bottom: 10px;
 }
 
-#section3 {
+#section4 {
   display: flex;
   justify-content: center;
   margin-bottom: 10px;
@@ -84,6 +84,22 @@ td {
 }
 
 #resetScore {
+  display: flex;
+  justify-content: center;
+}
+
+#Undo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+#UndoWarning {
+  display: flex;
+  justify-content: center;
+}
+
+#StartReminder {
   display: flex;
   justify-content: center;
 }

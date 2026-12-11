@@ -37,6 +37,8 @@ let oWins = 0;
 
 let draws = 0;
 
+let gameWon = false;
+
 let winningHeader = document.getElementById("WinDecision");
 
 let restartHeader = document.getElementById("RestartSuggestion");
@@ -44,6 +46,10 @@ let restartHeader = document.getElementById("RestartSuggestion");
 // Four Functions where turnHeader belongs: Start, makeMove, htmlboard.addEventListener, and Restart
 
 let turnHeader = document.getElementById("TurnState");
+
+let startingWarningHeader = document.getElementById("StartReminder");
+
+let undoWarningHeader = document.getElementById("UndoWarning");
 
 let bfsHeader = document.getElementById("bfsMessage");
 
@@ -88,6 +94,12 @@ class GameState {
 
     this.searchBoard = [];
 
+    // Moves Stack to enable undo operation
+
+    this.moves = [];
+
+    this.pastBoards = [];
+
     this.whichPlayer = "X";
   }
   reset() {
@@ -98,12 +110,36 @@ class GameState {
       ["", "", ""],
     ];
     this.whichPlayer = "X";
+    this.moves = [];
+    this.pastBoards = [];
+    this.searchBoard = [];
   }
   makeMove(row, col) {
-    if (this.board[row][col] === "") {
+
+    // Bug fix: Element is assumed empty already. If not, assign empty value
+
+    console.log("At make Move!");
+    
+    console.log("Element: " + this.board[row][col]);
+    
+    // if (this.board[row][col] !== "") {
+
+    //   this.board[row][col] = "";
+
+    // }
+    if (this.board[row][col] === undefined || this.board[row][col] === "") {
+
+      this.pastBoards.push(this.board);
+
       this.board[row][col] = this.whichPlayer;
       this.count++;
       this.whichPlayer = this.whichPlayer === "X" ? "O" : "X";
+
+      // Push latest move onto stack
+
+      this.moves.push([row, col]);
+
+      console.log("Successfully pushed!");
 
       turnHeader.innerHTML = "Turn: " + data.whichPlayer;
 
@@ -173,6 +209,8 @@ const startButton = document.getElementsByClassName("strbtn")[0];
 
 const restartButton = document.getElementsByClassName("RestartBtn")[0];
 
+const undoButton = document.getElementsByClassName("UndoBtn")[0];
+
 const bfsButton = document.getElementsByClassName("BFS")[0];
 
 const dfsButton = document.getElementsByClassName("DFS")[0];
@@ -201,6 +239,8 @@ startButton.addEventListener("click", function (e) {
 
   gameCommenced = true;
 
+  startingWarningHeader.innerHTML = "";
+
   e.stopPropagation();
   console.log("Start button clicked", e);
 
@@ -219,17 +259,25 @@ restartButton.addEventListener("click", function (e) {
 
   e.stopPropagation();
 
+  undoWarningHeader.innerHTML = "";
+
   console.log("Restart button clicked", e);
 
   winningHeader.innerHTML = "";
 
   restartHeader.innerHTML = "";
 
-  winCell1.style.backgroundColor = "#cf3737";
+  if (gameWon) {
 
-  winCell2.style.backgroundColor = "#cf3737";
+    winCell1.style.backgroundColor = "#cf3737";
 
-  winCell3.style.backgroundColor = "#cf3737";
+    winCell2.style.backgroundColor = "#cf3737";
+
+    winCell3.style.backgroundColor = "#cf3737";
+
+    gameWon = false;
+
+  }
 
   //htmlboard.innerHTML = "";
 
@@ -240,6 +288,8 @@ restartButton.addEventListener("click", function (e) {
   cells.forEach(cell => {
 
     cell.textContent = "";
+
+    cell.innerHTML = "";
 
   });
 
@@ -276,6 +326,60 @@ restartButton.addEventListener("click", function (e) {
   dfsHeader.innerHTML = "";
 
   console.log("Game state reinitialized", data);
+
+});
+
+undoButton.addEventListener("click", function f(e) {
+
+  e.stopPropagation();
+
+  if (data.getCount() === 9 || gameWon) {
+
+    console.log("Can't undo: Game Over");
+
+    undoWarningHeader.innerHTML = "Can't Undo. Game Over!";
+
+    return;
+
+  }
+
+  if (data.moves.length === 0) {
+
+    console.log("Can't undo moves: Stack empty.");
+
+    undoWarningHeader.innerHTML = "No Moves Left to Undo!";
+
+    return;
+
+  }
+
+  let elementPosition = data.moves.pop();
+
+// console.log("" + elementPosition[0] + elementPosition[1]);
+
+  data.board = data.pastBoards.pop();
+
+  data.board[elementPosition[0]][elementPosition[1]] = "";
+
+  data.count -= 1;
+
+  console.log(data.moves);
+
+  console.log(data.count);
+
+  let strVal = "" + elementPosition[0] + elementPosition[1];
+
+  let cell = document.getElementsByClassName(strVal)[0];
+
+  cell.textContent = "";
+
+  cell.innerHTML = "";
+
+  data.whichPlayer = data.whichPlayer === "X" ? "O" : "X";
+
+  turnHeader.innerHTML = "Turn: " + data.whichPlayer;
+
+  //console.log(e);
 
 });
 
@@ -340,7 +444,19 @@ const htmlboard = document.getElementsByClassName("board")[0];
 console.log("Script loaded");
 htmlboard.addEventListener("click", function f(e) {
 
+  if (!gameCommenced) {
+
+    console.log("Game has not started yet!");
+
+    startingWarningHeader.innerHTML = "Press the Start Button to Begin Game!";
+    
+    return;
+
+  }
+
   console.log(e);
+
+  undoWarningHeader.innerHTML = "";
   
   if (winningHeader.innerHTML !== "") {
 
@@ -352,16 +468,26 @@ htmlboard.addEventListener("click", function f(e) {
   
   //e.target.innerHTML = "X";
   if (e.target.innerHTML === "") {
+
+    console.log("Here!")
+
     let row = +e.target.className.split("")[0];
     let col = +e.target.className.split("")[1];
     console.log(data);
-    if (data.getCount() % 2 === 0) {
+    if (data.getCurrentPlayer() === "X") {
+      //e.target.textContent = "X";
+      
+      console.log("Success Condition");
+
       e.target.innerHTML = "X";
       data.makeMove(row, col);
     } else {
+      //e.target.textContent = "O"
       e.target.innerHTML = "O";
       data.makeMove(row, col);
     }
+
+    console.log(data.moves);
 
     let winner = data.checkWinner();
 
@@ -374,6 +500,8 @@ htmlboard.addEventListener("click", function f(e) {
     // winCell4.style.backgroundColor = "yellow";
 
     if (winner === "X") {
+
+      gameWon = true;
 
       winningHeader.innerHTML = "X Wins";
 
@@ -457,6 +585,8 @@ htmlboard.addEventListener("click", function f(e) {
 
     if (winner === "O") {
 
+      gameWon = true;
+
       winningHeader.innerHTML = "O Wins";
 
       turnHeader.innerHTML = "";
@@ -466,6 +596,71 @@ htmlboard.addEventListener("click", function f(e) {
       oWinsText.innerHTML = "O Wins: " + oWins; 
 
       console.log("O Wins");
+
+      data.toSearchBoard(data.board);
+
+      // Loop through win conditions index but also use i and j indexes to track specific cells
+
+      let index = 0;
+
+      for (let i = 0; i < wins.length; i += 1) {
+
+        let cell1 = data.searchBoard[wins[i][0]];
+
+        let cell2 = data.searchBoard[wins[i][1]];
+
+        let cell3 = data.searchBoard[wins[i][2]];
+
+        if (cell1 === "o" && cell2 === "o" && cell3 === "o") {
+
+          for (let j = 0; j < 3; j += 1) {
+
+            for (let k = 0; k < 3; k += 1) {
+
+              if (index == wins[i][0]) {
+
+                let strVal = "" + j + k;
+
+                winCell1 = document.getElementsByClassName(strVal)[0];
+
+              }
+
+              if (index == wins[i][1]) {
+
+                let strVal = "" + j + k;
+
+                winCell2 = document.getElementsByClassName(strVal)[0];
+
+              }
+
+              if (index == wins[i][2]) {
+
+                let strVal = "" + j + k;
+
+                winCell3 = document.getElementsByClassName(strVal)[0];
+
+              }
+
+              index += 1;
+
+            }
+
+          }
+
+          break;
+
+        }
+
+      }
+
+      // Prompted Gemini to help with editing background color
+
+      winCell1.style.backgroundColor = "yellow";
+      
+      winCell2.style.backgroundColor = "yellow";
+
+      winCell3.style.backgroundColor = "yellow";
+
 
       //data = undefined;
 
